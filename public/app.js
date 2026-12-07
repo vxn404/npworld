@@ -35,3 +35,6 @@ function playCurrent(){const s=currentSong();if(!s)return;if(isDirectAudio(s.url
 $('#playSong').onclick=()=>{if(!currentSong())return;if(musicPlaying){audio.pause();yt.src='';yt.classList.add('hidden');musicPlaying=false;$('#playSong').textContent='▶'}else playCurrent()};
 function changeSong(step){if(!data.songs.length)return;songIndex=(songIndex+step+data.songs.length)%data.songs.length;setSong(musicPlaying)}
 $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-1);audio.addEventListener('ended',()=>changeSong(1));audio.addEventListener('pause',()=>{if(audio.src){musicPlaying=false;$('#playSong').textContent='▶'}});audio.addEventListener('play',()=>{musicPlaying=true;$('#playSong').textContent='Ⅱ'});$('#musicToggle').onclick=()=>$('#music').scrollIntoView({behavior:'smooth'});setSong();
+
+// Reuse a valid private session on refresh; otherwise leave the entry gate visible.
+loadData().then(()=>{enterSite()}).catch(()=>{});
