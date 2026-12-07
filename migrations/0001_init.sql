@@ -1,0 +1,48 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (
+ id TEXT PRIMARY KEY, username TEXT NOT NULL UNIQUE, display_name TEXT NOT NULL,
+ password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('full_admin','content_admin')),
+ recovery_email TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS sessions (
+ id_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ expires_at INTEGER NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS memories (
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT DEFAULT '', media_key TEXT,
+ media_url TEXT, media_type TEXT NOT NULL DEFAULT 'text', category TEXT DEFAULT 'special',
+ event_date TEXT, visibility TEXT NOT NULL DEFAULT 'both', is_favorite INTEGER NOT NULL DEFAULT 0,
+ published INTEGER NOT NULL DEFAULT 0, created_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS letters (
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, body TEXT NOT NULL, recipient TEXT DEFAULT 'both',
+ visibility TEXT NOT NULL DEFAULT 'both', published INTEGER NOT NULL DEFAULT 0,
+ created_by TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS diaries (
+ id TEXT PRIMARY KEY, owner TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL,
+ visibility TEXT NOT NULL DEFAULT 'both', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS diary_replies (
+ id TEXT PRIMARY KEY, diary_id TEXT NOT NULL REFERENCES diaries(id) ON DELETE CASCADE,
+ author TEXT NOT NULL, body TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS events (
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, event_date TEXT NOT NULL, event_type TEXT NOT NULL DEFAULT 'custom',
+ description TEXT DEFAULT '', published INTEGER NOT NULL DEFAULT 1,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS songs (
+ id TEXT PRIMARY KEY, title TEXT NOT NULL, artist TEXT DEFAULT '', url TEXT NOT NULL,
+ provider TEXT NOT NULL DEFAULT 'external', sort_order INTEGER NOT NULL DEFAULT 0,
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS activity_log (
+ id TEXT PRIMARY KEY, user_id TEXT, action TEXT NOT NULL, entity_type TEXT,
+ entity_id TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_memories_date ON memories(event_date DESC);
+CREATE INDEX IF NOT EXISTS idx_events_date ON events(event_date);
+CREATE INDEX IF NOT EXISTS idx_diaries_owner ON diaries(owner, created_at DESC);
