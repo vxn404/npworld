@@ -1,19 +1,22 @@
-name: Validate website source
-
+name: Validate website and Worker
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
-
 jobs:
-  syntax:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Type-check Cloudflare Worker
+        run: npm run typecheck
       - name: Check public JavaScript
         run: node --check public/app.js
       - name: Check admin inline JavaScript
@@ -21,7 +24,7 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const html = fs.readFileSync('public/admin.html', 'utf8');
-          const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
+          const scripts = [...html.matchAll(/<script[^>]*>([\\s\\S]*?)<\\/script>/gi)];
           if (!scripts.length) throw new Error('No admin script found');
           for (const [index, match] of scripts.entries()) {
             new Function(match[1]);
