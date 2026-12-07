@@ -96,7 +96,12 @@ export default {
         if (!salt || await hashPassword(body.password,salt)!==expected) return json({error:"Invalid login."},401);
         const token = randomToken(), idHash = await digest(token);
         await env.DB.prepare("INSERT INTO sessions(id_hash,user_id,expires_at) VALUES(?,?,?)").bind(idHash,user.id,Math.floor(Date.now()/1000)+28800).run();
-        return json({ok:true,user:{username:user.username,displayName:user.display_name,role:user.role}},200,{"Set-Cookie":adminCookie(token,28800)});
+        const response = json({ok:true,user:{username:user.username,displayName:user.display_name,role:user.role}},200,{"Set-Cookie":adminCookie(token,28800)});
+        if (env.SESSION_SECRET) {
+          const entryToken = randomToken();
+          response.headers.append("Set-Cookie",entryCookie(entryToken+"."+await digest(entryToken+env.SESSION_SECRET),28800));
+        }
+        return response;
       }
 
       if (path === "/api/logout" && req.method === "POST") {
