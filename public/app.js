@@ -61,3 +61,48 @@ $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-
   const current=links.find(link=>link.getAttribute('href')===location.hash);
   if(current)activate(current);
 })();
+
+
+// Smooth, deliberate section navigation and stagger-free scroll reveals.
+function reveal(){
+  const targets=document.querySelectorAll('#site .section, #site .hero, #site footer, #site .memory-card, #site .letter-card, #site .event-card, #site .hidden-note, #site .scratch-card, #site .bucket-group, #site .timeline-item, #site .date-card, #site .counter-wrap, #site .music-card');
+  if(!('IntersectionObserver' in window)){targets.forEach(x=>x.classList.add('visible'));return}
+  const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target)}
+  }),{threshold:.08,rootMargin:'0px 0px -7% 0px'});
+  targets.forEach((el,index)=>{
+    if(el.matches('.memory-card,.letter-card,.event-card,.hidden-note,.scratch-card,.bucket-group,.timeline-item,.date-card,.counter-wrap,.music-card'))el.classList.add('reveal-item');
+    else el.classList.add('reveal');
+    io.observe(el);
+  });
+}
+(()=>{
+  const nav=document.querySelector('.topbar nav');
+  if(!nav)return;
+  const links=[...nav.querySelectorAll('a[href^="#"]')];
+  const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  links.forEach(link=>link.addEventListener('click',event=>{
+    const target=document.querySelector(link.getAttribute('href'));
+    if(!target)return;
+    event.preventDefault();
+    links.forEach(item=>{
+      const active=item===link;
+      item.classList.toggle('is-active',active);
+      if(active)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current');
+    });
+    const navLeft=link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2;
+    nav.scrollTo({left:Math.max(0,navLeft),behavior:'smooth'});
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce){target.scrollIntoView({block:'start'});return}
+    const start=window.scrollY,dest=target.getBoundingClientRect().top+start-105,distance=dest-start,duration=Math.min(1250,Math.max(850,Math.abs(distance)*.42));
+    let began;
+    const step=now=>{
+      if(began===undefined)began=now;
+      const progress=Math.min(1,(now-began)/duration);
+      window.scrollTo(0,start+distance*ease(progress));
+      if(progress<1)requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+    history.replaceState(null,'',link.getAttribute('href'));
+  }));
+})();
