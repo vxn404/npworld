@@ -1,27 +1,36 @@
-# Our Little World — existing restored prototype
+# Our Little World
 
-A mobile-first relationship website prototype with a continuous animated burgundy background, US loader mark, entry gate, intro, relationship counter, story, memories, letters, diary, hidden notes, scratch cards, a bucket list, a timeline, music, special dates and a local admin dashboard.
+Private, mobile-first relationship website built with Cloudflare Workers, D1, R2 and static assets.
 
-## Local preview
-1. Extract this archive.
-2. Open `public/index.html` in Acode Preview.
-3. Set your own local preview password in `public/app.js` (`PASS`).
-4. Open the Admin link in the site header (or `public/admin.html`).
-5. Set your own local preview admin password in the inline script in `public/admin.html`.
+## Features
+- Private entry gate and server-issued eight-hour session cookie
+- Server-side admin accounts with PBKDF2 password hashing and session records
+- D1-backed memories, letters, diary entries, special dates, songs, hidden messages, scratch cards, bucket-list items and timeline
+- R2-backed private image/video uploads (JPEG, PNG, WebP, MP4 and WebM; 25 MB limit)
+- Bucket-list completion saved to D1
+- Responsive UI, relationship counter, music player and animated scratch cards
 
-The demo admin can add/delete memories, letters, diary notes, special dates and playlist entries. Demo content is saved in the same browser's `localStorage`. It is not uploaded, encrypted, synced to Puthi's device, or stored in D1. Direct MP3 URLs can play in-page; YouTube links can be embedded subject to YouTube permissions and browser policies.
+## Cloudflare deployment
+The repository's Wrangler configuration declares D1 and R2 bindings without account-specific IDs. Cloudflare Workers Builds can automatically provision these resources from the Wrangler configuration.
 
-## Cloudflare status
-The existing Worker, D1 migration and R2 starter files are retained as a backend starting point. The D1 database ID in `wrangler.toml` is intentionally a placeholder and must be replaced. Create the D1 database and R2 bucket, apply migrations, provision real admin users, set `ENTRY_PASSWORD` and a strong `SESSION_SECRET` using Wrangler secrets, then implement and test the remaining server-side CRUD/permissions before publishing private content.
+Use the Workers (not Pages) GitHub deployment flow. Configure the deploy command as `npm run deploy`; the script deploys the Worker and then applies remote D1 migrations.
 
-## Security and feature status
-The demo password checks are client-side placeholders and are only for local visual testing. They are not secure production credentials. Do not deploy the demo login or put real private memories in `localStorage`. Production requires server-side entry authentication, separate admin accounts and roles, secure media access, database-backed content, scheduled events, backups and full permission checks.
+Runtime secrets must be configured for the Worker:
+- `ENTRY_PASSWORD`: private entry-gate password
+- `SESSION_SECRET`: long random secret used to sign private entry sessions
+- `ADMIN_SETUP_KEY`: one-time key used to create the first admin account
 
-The current source includes Story, Memories, Letters, Diary, Hidden Messages, Scratch Cards, a categorized Bucket List with saved progress, a Timeline, Special Dates, Music and local Admin editors for these sections. All demo content remains in this browser's `localStorage` and is not synced across devices.
+Do not put these values in GitHub or in this repository. Set them as Worker runtime secrets in Cloudflare. After the Worker is deployed and migrations are applied, open `/admin.html`, use the First-time admin setup section with `ADMIN_SETUP_KEY`, and create a username and a strong password. The setup endpoint only works while the users table is empty.
 
-## Navigation and session refinement
-- Admin section changes switch the selected panel in place.
-- Mobile admin navigation uses horizontal snap scrolling.
-- Demo entry/admin session uses an eight-hour expiry in the same browser.
-- Destructive delete actions ask for confirmation.
-- This remains a `localStorage`-based demo, not production security or cross-device sign-in.
+## Local development
+1. Install dependencies with `npm install`.
+2. Copy `.dev.vars.example` to `.dev.vars` and replace all example values with local-only secrets.
+3. Run `npm run dev`.
+4. Apply local D1 migrations using Wrangler before testing authenticated API routes.
+
+## Security notes
+- `.dev.vars` is ignored by Git and must never be committed.
+- The site content API requires the private entry session; all admin content writes require an authenticated admin session.
+- Uploaded media is served through the Worker only after private entry authentication.
+- Use a unique password and keep the setup key private. Remove or rotate `ADMIN_SETUP_KEY` after creating the first admin.
+- This repository contains no real relationship content or production secrets. Add private content only after deployment and account setup.
