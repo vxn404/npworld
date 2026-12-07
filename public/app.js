@@ -44,7 +44,7 @@ $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-
 // Reliable section reveal animation and responsive navigation.
 let revealObserver = null;
 function reveal(){
-  const targets=document.querySelectorAll('#site .section, #site .hero, #site footer, #site .memory-card, #site .letter-card, #site .event-card, #site .hidden-note, #site .scratch-card, #site .bucket-group, #site .timeline-item, #site .date-card, #site .counter-wrap, #site .music-card');
+  const targets=document.querySelectorAll('#site > .main-panel, #site > .section, #site > .hero, #site > footer, #site .memory-card, #site .letter-card, #site .event-card, #site .hidden-note, #site .scratch-card, #site .bucket-group, #site .timeline-item, #site .date-card, #site .counter-wrap, #site .music-card');
   if(!('IntersectionObserver' in window)){
     targets.forEach(el=>el.classList.add('motion-reveal','is-visible'));
     return;
