@@ -46,7 +46,7 @@ async function hasEntry(req: Request, env: Env) {
 }
 const text = (v: unknown, max=4000) => String(v ?? "").trim().slice(0,max);
 const published = (v: unknown) => v === false || v === 0 ? 0 : 1;
-const tables: Record<string,{table:string,fields:string[],map:(b:any)=>unknown[]}> = {
+const tables: Record<string,{table:string,fields:string[],map:(b:any,u:string)=>unknown[]}> = {
   memories:{table:"memories",fields:["title","description","media_url","media_type","category","event_date","visibility","published","created_by"],map:(b,u)=>[text(b.title,160)||"Untitled",text(b.body??b.description),b.mediaUrl||null,b.mediaType||"text",text(b.category,80)||"special",b.eventDate||b.date||null,b.visibility||"both",published(b.published),u]},
   letters:{table:"letters",fields:["title","body","recipient","visibility","published","created_by"],map:(b,u)=>[text(b.title,160)||"Untitled",text(b.body),b.recipient||"both",b.visibility||"both",published(b.published),u]},
   diaries:{table:"diaries",fields:["owner","title","body","visibility"],map:(b)=>[text(b.owner,40)||"Nahid",text(b.title,160)||"Untitled",text(b.body),"both"]},
