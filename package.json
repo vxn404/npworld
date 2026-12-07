@@ -1,13 +1,13 @@
 {
-  "name": "our-little-world",
-  "version": "1.0.2",
+  "name": "npworld",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy && wrangler d1 migrations apply our-little-world-db --remote",
     "typecheck": "tsc --noEmit",
-    "build": "esbuild src/worker.ts --bundle --format=esm --platform=browser --target=es2022 --outfile=public/_worker.js"
+    "build": "tsc --noEmit"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261203.1",
