@@ -41,40 +41,29 @@ $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-
 // Data is loaded only after the visitor submits the entry password.
 
 
-// Keep the selected navigation item centered in the horizontal menu.
-(()=>{
-  const nav=document.querySelector('.topbar nav');
-  if(!nav)return;
-  const links=[...nav.querySelectorAll('a[href^="#"]')];
-  const activate=link=>{
-    links.forEach(item=>{
-      const active=item===link;
-      item.classList.toggle('is-active',active);
-      if(active)item.setAttribute('aria-current','location');
-      else item.removeAttribute('aria-current');
-    });
-    if(nav.scrollWidth>nav.clientWidth+2){
-      const left=link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2;
-      nav.scrollTo({left:Math.max(0,left),behavior:'smooth'});
-    }
-  };
-  links.forEach(link=>link.addEventListener('click',()=>activate(link)));
-  const current=links.find(link=>link.getAttribute('href')===location.hash);
-  if(current)activate(current);
-})();
-
-
-// Smooth, deliberate section navigation and stagger-free scroll reveals.
+// Reliable section reveal animation and responsive navigation.
+let revealObserver = null;
 function reveal(){
   const targets=document.querySelectorAll('#site .section, #site .hero, #site footer, #site .memory-card, #site .letter-card, #site .event-card, #site .hidden-note, #site .scratch-card, #site .bucket-group, #site .timeline-item, #site .date-card, #site .counter-wrap, #site .music-card');
-  if(!('IntersectionObserver' in window)){targets.forEach(x=>x.classList.add('visible'));return}
-  const io=new IntersectionObserver(entries=>entries.forEach(entry=>{
-    if(entry.isIntersecting){entry.target.classList.add('visible');io.unobserve(entry.target)}
-  }),{threshold:.08,rootMargin:'0px 0px -7% 0px'});
-  targets.forEach((el,index)=>{
-    if(el.matches('.memory-card,.letter-card,.event-card,.hidden-note,.scratch-card,.bucket-group,.timeline-item,.date-card,.counter-wrap,.music-card'))el.classList.add('reveal-item');
-    else el.classList.add('reveal');
-    io.observe(el);
+  if(!('IntersectionObserver' in window)){
+    targets.forEach(el=>el.classList.add('motion-reveal','is-visible'));
+    return;
+  }
+  if(!revealObserver){
+    revealObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    },{threshold:0.04,rootMargin:'0px 0px 40px 0px'});
+  }
+  targets.forEach(el=>{
+    if(!el.classList.contains('motion-reveal')){
+      el.classList.add('motion-reveal');
+      revealObserver.observe(el);
+    }
   });
 }
 (()=>{
@@ -82,28 +71,50 @@ function reveal(){
   if(!nav)return;
   const links=[...nav.querySelectorAll('a[href^="#"]')];
   const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const activate=link=>{
+    links.forEach(item=>{
+      const active=item===link;
+      item.classList.toggle('is-active',active);
+      if(active)item.setAttribute('aria-current','location');
+      else item.removeAttribute('aria-current');
+    });
+    const left=link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2;
+    nav.scrollTo({left:Math.max(0,left),behavior:'smooth'});
+  };
   links.forEach(link=>link.addEventListener('click',event=>{
     const target=document.querySelector(link.getAttribute('href'));
     if(!target)return;
     event.preventDefault();
-    links.forEach(item=>{
-      const active=item===link;
-      item.classList.toggle('is-active',active);
-      if(active)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current');
-    });
-    const navLeft=link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2;
-    nav.scrollTo({left:Math.max(0,navLeft),behavior:'smooth'});
+    activate(link);
     const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(reduce){target.scrollIntoView({block:'start'});return}
-    const start=window.scrollY,dest=target.getBoundingClientRect().top+start-105,distance=dest-start,duration=Math.min(1250,Math.max(850,Math.abs(distance)*.42));
-    let began;
-    const step=now=>{
-      if(began===undefined)began=now;
-      const progress=Math.min(1,(now-began)/duration);
-      window.scrollTo(0,start+distance*ease(progress));
-      if(progress<1)requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+    if(reduce){target.scrollIntoView({block:'start'});}
+    else{
+      const startY=window.scrollY;
+      const dest=target.getBoundingClientRect().top+startY-120;
+      const distance=dest-startY;
+      const duration=Math.min(1150,Math.max(650,Math.abs(distance)*.38));
+      let began;
+      const step=now=>{
+        if(began===undefined)began=now;
+        const progress=Math.min(1,(now-began)/duration);
+        window.scrollTo(0,startY+distance*ease(progress));
+        if(progress<1)requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
     history.replaceState(null,'',link.getAttribute('href'));
   }));
+  const initial=links.find(link=>link.getAttribute('href')===location.hash);
+  if(initial)activate(initial);
+  const sections=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);
+  if('IntersectionObserver' in window){
+    const sectionObserver=new IntersectionObserver(entries=>{
+      const visible=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0];
+      if(visible){
+        const link=links.find(item=>item.getAttribute('href')==='#'+visible.target.id);
+        if(link)activate(link);
+      }
+    },{rootMargin:'-20% 0px -65% 0px',threshold:[0,.1,.3]});
+    sections.forEach(section=>sectionObserver.observe(section));
+  }
 })();
