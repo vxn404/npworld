@@ -5,7 +5,7 @@ This archive is the existing dark burgundy, mobile-first prototype. The visual d
 ## Included in this source
 - Private entry screen and intro
 - Relationship counter (04 August 2026, 01:44 PM, Bangladesh time)
-- Story, memories, letters, diary, special dates and music player
+- Story, memories, letters, diary, hidden messages, scratch cards, categorized bucket list, timeline, special dates and music player
 - Local demo admin dashboard with add/delete and JSON backup
 - Worker, D1 migration and R2 starter configuration
 
@@ -15,7 +15,7 @@ This archive is the existing dark burgundy, mobile-first prototype. The visual d
 - The Worker has only a partial set of database endpoints; the dashboard is not wired to full D1 CRUD.
 - Create the real D1 database and R2 bucket, replace the D1 placeholder in `wrangler.toml`, and set `ENTRY_PASSWORD` and `SESSION_SECRET` as Cloudflare secrets before deploying.
 - Create admin users securely in D1 and finish server-side authorization, CRUD, media access and cross-device sync before putting private content online.
-- Hidden Messages, Scratch Cards, Bucket List and a dedicated Timeline are not present in this ZIP's current source; they have not been added or simulated in this restoration pass.
+- The new Hidden Messages, Scratch Cards, Bucket List and Timeline sections are implemented in the front end and local Admin. They currently use browser `localStorage`, not D1, so data is not shared between devices.
 
 ## Restoration fixes in this pass
 - Fixed the music player startup error by defining the missing `currentSong()` helper.
