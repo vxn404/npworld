@@ -1,6 +1,6 @@
 export interface Env {
   DB: D1Database;
-  MEDIA: R2Bucket;
+  MEDIA?: R2Bucket;
   ASSETS: Fetcher;
   ENTRY_PASSWORD?: string;
   SESSION_SECRET?: string;
@@ -179,6 +179,7 @@ export default {
           if (!(file instanceof File)) return json({error:"Choose a file."},400);
           if (file.size>25*1024*1024) return json({error:"Maximum file size is 25 MB."},413);
           if (!["image/jpeg","image/png","image/webp","video/mp4","video/webm"].includes(file.type)) return json({error:"Unsupported file type."},415);
+          if (!env.MEDIA) return json({error:"Media uploads are temporarily unavailable."},503);
           const key = "uploads/"+new Date().toISOString().slice(0,10)+"/"+crypto.randomUUID();
           await env.MEDIA.put(key,file.stream(),{httpMetadata:{contentType:file.type}});
           return json({ok:true,key});
@@ -188,6 +189,7 @@ export default {
 
       if (path.startsWith("/media/") && req.method === "GET") {
         if (!(await hasEntry(req,env))) return new Response("Private access required.",{status:401});
+        if (!env.MEDIA) return new Response("Media storage is temporarily unavailable.",{status:503});
         const key = decodeURIComponent(path.slice("/media/".length));
         const object = await env.MEDIA.get(key);
         if (!object) return new Response("Not found.",{status:404});
