@@ -52,12 +52,9 @@ function reveal(){
   if(!revealObserver){
     revealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          entry.target.classList.add('is-visible');
-          revealObserver.unobserve(entry.target);
-        }
+        entry.target.classList.toggle('is-visible',entry.isIntersecting);
       });
-    },{threshold:0.04,rootMargin:'0px 0px 40px 0px'});
+    },{threshold:0.12,rootMargin:'-8% 0px -8% 0px'});
   }
   targets.forEach(el=>{
     if(!el.classList.contains('motion-reveal')){
