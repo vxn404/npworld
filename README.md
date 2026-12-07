@@ -37,7 +37,7 @@ Do not put these values in GitHub or in this repository. Set them as Worker runt
 
 ## Deployment notes
 
-- Cloudflare Worker name: `ourlittleworld`
+- Cloudflare Worker name: `npworld`
 - D1 database: `our-little-world-db`
 - D1 migrations are applied after deployment by the Cloudflare Workers Builds deploy command.
 - Media uploads are optional and remain unavailable until an R2 bucket binding is configured.
