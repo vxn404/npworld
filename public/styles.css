@@ -148,3 +148,18 @@ html{scroll-behavior:auto;scroll-padding-top:112px}
 #site>.main-panel.motion-reveal{opacity:0;transform:translate3d(0,34px,0);transition:opacity .85s ease,transform .95s cubic-bezier(.2,.72,.2,1)}
 #site>.main-panel.motion-reveal.is-visible{opacity:1;transform:translate3d(0,0,0)}
 @media(prefers-reduced-motion:reduce){#site>.main-panel.motion-reveal,#site>.main-panel.motion-reveal.is-visible{opacity:1;transform:none;transition:none}}
+
+
+/* Bidirectional scroll reveal: fade-up on entry, fade-down on exit */
+.motion-reveal{
+  opacity:0;
+  transform:translate3d(0,34px,0) scale(.985);
+  transition:opacity .75s ease,transform .9s cubic-bezier(.22,.75,.25,1);
+}
+.motion-reveal.is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+}
+@media(prefers-reduced-motion:reduce){
+  .motion-reveal,.motion-reveal.is-visible{opacity:1;transform:none;transition:none}
+}
