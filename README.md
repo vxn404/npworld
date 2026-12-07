@@ -34,3 +34,10 @@ Do not put these values in GitHub or in this repository. Set them as Worker runt
 - Uploaded media is served through the Worker only after private entry authentication.
 - Use a unique password and keep the setup key private. Remove or rotate `ADMIN_SETUP_KEY` after creating the first admin.
 - This repository contains no real relationship content or production secrets. Add private content only after deployment and account setup.
+
+## Deployment notes
+
+- Cloudflare Worker name: `ourlittleworld`
+- D1 database: `our-little-world-db`
+- D1 migrations are applied after deployment by the Cloudflare Workers Builds deploy command.
+- Media uploads are optional and remain unavailable until an R2 bucket binding is configured.
