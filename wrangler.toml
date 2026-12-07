@@ -1,4 +1,4 @@
-name = "our-little-world"
+name = "ourlittleworld"
 compatibility_date = "2026-12-07"
 main = "src/worker.ts"
 workers_dev = true
@@ -10,6 +10,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "our-little-world-db"
+database_id = "7b1c6868-090b-4e6a-8ed2-0c37c6a9e945"
 migrations_dir = "migrations"
 
 
