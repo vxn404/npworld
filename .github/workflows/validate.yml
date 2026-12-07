@@ -1,0 +1,30 @@
+name: Validate website source
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check public JavaScript
+        run: node --check public/app.js
+      - name: Check admin inline JavaScript
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('public/admin.html', 'utf8');
+          const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)];
+          if (!scripts.length) throw new Error('No admin script found');
+          for (const [index, match] of scripts.entries()) {
+            new Function(match[1]);
+            console.log('Admin script', index + 1, 'syntax OK');
+          }
+          NODE
