@@ -1,6 +1,6 @@
 # Our Little World — existing restored prototype
 
-A mobile-first relationship website prototype with a continuous animated burgundy background, US loader mark, entry gate, intro, relationship counter, story, memories, letters, diary, music area, special dates and a simplified admin dashboard.
+A mobile-first relationship website prototype with a continuous animated burgundy background, US loader mark, entry gate, intro, relationship counter, story, memories, letters, diary, hidden notes, scratch cards, a bucket list, a timeline, music, special dates and a local admin dashboard.
 
 ## Local preview
 1. Extract this archive.
@@ -17,7 +17,7 @@ The existing Worker, D1 migration and R2 starter files are retained as a backend
 ## Security and feature status
 The demo password checks are client-side placeholders and are only for local visual testing. They are not secure production credentials. Do not deploy the demo login or put real private memories in `localStorage`. Production requires server-side entry authentication, separate admin accounts and roles, secure media access, database-backed content, scheduled events, backups and full permission checks.
 
-The current source includes Story, Memories, Letters, Diary, Special Dates, Music and a local Admin demo. Hidden Messages, Scratch Cards, Bucket List and a dedicated Timeline are not present in this ZIP's current source.
+The current source includes Story, Memories, Letters, Diary, Hidden Messages, Scratch Cards, a categorized Bucket List with saved progress, a Timeline, Special Dates, Music and local Admin editors for these sections. All demo content remains in this browser's `localStorage` and is not synced across devices.
 
 ## Navigation and session refinement
 - Admin section changes switch the selected panel in place.
