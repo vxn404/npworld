@@ -1,13 +1,12 @@
 name = "our-little-world"
 compatibility_date = "2026-12-07"
 main = "src/worker.ts"
+workers_dev = true
 
 [assets]
 directory = "./public"
 binding = "ASSETS"
 
-# Cloudflare Workers Builds can provision these resources automatically.
-# Keep the names stable; do not put account-specific IDs in the repository.
 [[d1_databases]]
 binding = "DB"
 database_name = "our-little-world-db"
@@ -15,6 +14,7 @@ migrations_dir = "migrations"
 
 [[r2_buckets]]
 binding = "MEDIA"
+bucket_name = "our-little-world-media"
 
 [vars]
 SITE_TITLE = "Our Little World"
