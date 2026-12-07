@@ -9,7 +9,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "our-little-world-db"
-database_id = "7d8e5a3c-2f1b-4a6c-9d0e-123456789abc"
+database_id = "REPLACE_WITH_REAL_D1_DATABASE_ID"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
