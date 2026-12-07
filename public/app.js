@@ -36,8 +36,8 @@ $('#playSong').onclick=()=>{if(!currentSong())return;if(musicPlaying){audio.paus
 function changeSong(step){if(!data.songs.length)return;songIndex=(songIndex+step+data.songs.length)%data.songs.length;setSong(musicPlaying)}
 $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-1);audio.addEventListener('ended',()=>changeSong(1));audio.addEventListener('pause',()=>{if(audio.src){musicPlaying=false;$('#playSong').textContent='▶'}});audio.addEventListener('play',()=>{musicPlaying=true;$('#playSong').textContent='Ⅱ'});$('#musicToggle').onclick=()=>$('#music').scrollIntoView({behavior:'smooth'});setSong();
 
-// Reuse a valid private session on refresh; otherwise leave the entry gate visible.
-loadData().then(()=>{enterSite()}).catch(()=>{});
+// Always show the private entry screen when the site is opened.
+// Data is loaded only after the visitor submits the entry password.
 
 
 // Keep the selected navigation item centered in the horizontal menu.
