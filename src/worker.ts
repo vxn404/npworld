@@ -102,7 +102,7 @@ export default {
       if (path === "/api/admin/login" && req.method === "POST") {
         const body = await req.json<any>();
         const user = await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(text(body.username,40)).first<any>();
-        if (!user || typeof body.password!=="string") return json({error:"Invalid login."},401);
+        if (!user || user.role !== "full_admin" || typeof body.password!=="string") return json({error:"Invalid login."},401);
         const [salt,expected] = user.password_hash.split(":");
         if (!salt || await hashPassword(body.password,salt)!==expected) return json({error:"Invalid login."},401);
         const token = randomToken(), idHash = await digest(token);
