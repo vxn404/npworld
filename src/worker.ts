@@ -17,7 +17,7 @@ const headers = {
 const json = (data: unknown, status = 200, extra: Record<string,string> = {}) =>
   new Response(JSON.stringify(data), { status, headers: { ...headers, ...extra } });
 const enc = new TextEncoder();
-const b64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");
+const b64 = (b: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const randomToken = () => b64(crypto.getRandomValues(new Uint8Array(32)).buffer);
 async function digest(value: string) {
   return b64(await crypto.subtle.digest("SHA-256", enc.encode(value)));
