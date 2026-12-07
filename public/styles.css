@@ -40,3 +40,20 @@ body:before{will-change:background-position;animation:gradientDrift 18s ease-in-
 .timeline-dot{position:absolute;left:-5px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--pink2);box-shadow:0 0 16px #dba5b977}
 .timeline-item h3{font:24px var(--serif);font-weight:400;margin:8px 0}
 @media(max-width:760px){.hidden-grid,.scratch-grid{grid-template-columns:1fr}.hidden-note,.scratch-card,.bucket-group{padding:18px}.scratch-surface,.scratch-message{min-height:135px}.progress-topline{font-size:10px}}
+
+
+/* Navigation polish: hide the horizontal scrollbar and keep the selected section centered. */
+.topbar nav{
+  min-width:0;
+  scrollbar-width:none;
+  -ms-overflow-style:none;
+  scroll-behavior:smooth;
+  overscroll-behavior-x:contain;
+}
+.topbar nav::-webkit-scrollbar{display:none;width:0;height:0}
+.topbar nav a{flex:0 0 auto;white-space:nowrap;border-radius:999px;padding:7px 9px;transition:color .22s ease,background .22s ease}
+.topbar nav a.is-active{color:var(--pink2);background:#ffffff12}
+@media(max-width:760px){
+  .topbar nav{scrollbar-width:none;padding:8px 3px 3px;gap:10px}
+  .topbar nav a{padding:8px 10px}
+}
