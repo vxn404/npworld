@@ -74,6 +74,17 @@ export default {
         return json({ok:true},200,{"Set-Cookie":entryCookie(token+"."+signature,60*60*8)});
       }
 
+      if (path === "/api/visitor/login" && req.method === "POST") {
+        const body = await req.json<any>();
+        const user = await env.DB.prepare("SELECT * FROM users WHERE username=?").bind(text(body.username,40)).first<any>();
+        if (!user || user.role !== "content_admin" || typeof body.password !== "string") return json({error:"Invalid username or password."},401);
+        const [salt,expected] = user.password_hash.split(":");
+        if (!salt || await hashPassword(body.password,salt)!==expected) return json({error:"Invalid username or password."},401);
+        const token = randomToken(), idHash = await digest(token);
+        await env.DB.prepare("INSERT INTO sessions(id_hash,user_id,expires_at) VALUES(?,?,?)").bind(idHash,user.id,Math.floor(Date.now()/1000)+28800).run();
+        return json({ok:true,user:{username:user.username,displayName:user.display_name,role:"viewer"}},200,{"Set-Cookie":adminCookie(token,28800)});
+      }
+
       if (path === "/api/admin/setup" && req.method === "POST") {
         if (!env.ADMIN_SETUP_KEY) return json({error:"Admin setup is not enabled."},503);
         const count = await env.DB.prepare("SELECT COUNT(*) AS count FROM users").first<any>();
@@ -114,7 +125,7 @@ export default {
       }
 
       if (path === "/api/public" && req.method === "GET") {
-        if (!(await hasEntry(req,env))) return json({error:"Private access required."},401);
+        if (!(await hasEntry(req,env)) && !(await currentUser(req,env))) return json({error:"Private access required."},401);
         const [memories,letters,diaries,events,songs,hidden,scratch,bucket,timeline] = await Promise.all([
           env.DB.prepare("SELECT id,title,description AS body,media_url AS media,media_type AS mediaType,category,event_date AS date FROM memories WHERE published=1 AND visibility='both' ORDER BY event_date DESC LIMIT 100").all(),
           env.DB.prepare("SELECT id,title,body,created_at AS date FROM letters WHERE published=1 AND visibility='both' ORDER BY created_at DESC LIMIT 50").all(),
@@ -130,7 +141,9 @@ export default {
       }
 
       if (path.startsWith("/api/public/bucket/") && req.method === "PATCH") {
-        if (!(await hasEntry(req,env))) return json({error:"Private access required."},401);
+        const accessUser = await currentUser(req,env);
+        if (!(await hasEntry(req,env)) && !accessUser) return json({error:"Private access required."},401);
+        if (accessUser && accessUser.role !== "full_admin") return json({error:"View-only account."},403);
         const id = decodeURIComponent(path.slice("/api/public/bucket/".length));
         const body = await req.json<any>();
         await env.DB.prepare("UPDATE bucket_items SET completed=? WHERE id=?").bind(body.completed?1:0,id).run();
@@ -140,7 +153,17 @@ export default {
       if (path.startsWith("/api/admin/")) {
         const user = await currentUser(req,env);
         if (!user) return json({error:"Admin login required."},401);
+        if (user.role !== "full_admin") return json({error:"Full admin access required."},403);
         if (path === "/api/admin/me" && req.method === "GET") return json({user});
+        if (path === "/api/admin/partner" && req.method === "POST") {
+          const body = await req.json<any>(), password = typeof body.password === "string" ? body.password : "";
+          if (password.length < 12 || password.length > 200) return json({error:"Puthi's password must be 12–200 characters."},400);
+          const salt = randomToken(), hash = salt+":"+await hashPassword(password,salt);
+          await env.DB.prepare("INSERT INTO users(id,username,display_name,password_hash,role) VALUES(?,?,?,?,?) ON CONFLICT(username) DO UPDATE SET display_name=excluded.display_name,password_hash=excluded.password_hash,role='content_admin'")
+            .bind(crypto.randomUUID(),"puthi","Puthi",hash,"content_admin").run();
+          await env.DB.prepare("DELETE FROM sessions WHERE user_id=(SELECT id FROM users WHERE username='puthi')").run();
+          return json({ok:true,username:"puthi"});
+        }
         if (path === "/api/admin/summary" && req.method === "GET") {
           const keys = Object.keys(tables);
           const counts = await Promise.all(keys.map(async key => {
@@ -188,7 +211,7 @@ export default {
       }
 
       if (path.startsWith("/media/") && req.method === "GET") {
-        if (!(await hasEntry(req,env))) return new Response("Private access required.",{status:401});
+        if (!(await hasEntry(req,env)) && !(await currentUser(req,env))) return new Response("Private access required.",{status:401});
         if (!env.MEDIA) return new Response("Media storage is temporarily unavailable.",{status:503});
         const key = decodeURIComponent(path.slice("/media/".length));
         const object = await env.MEDIA.get(key);
