@@ -47,7 +47,7 @@ function initScratchCards(){
    if(!drawing)return;
    const rect=canvas.getBoundingClientRect(),x=(e.clientX-rect.left)*canvas.width/rect.width,y=(e.clientY-rect.top)*canvas.height/rect.height;
    ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,19,0,Math.PI*2);ctx.fill();strokes++;
-   if(strokes>24){const card=canvas.closest('.scratch-card');if(card)card.classList.add('is-revealed');canvas.remove();}
+   if(strokes>24){const index=Number(canvas.dataset.scratchIndex);if(data.scratch[index]){data.scratch[index].revealed=true;save()}renderScratch();}
   };
   canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture?.(e.pointerId);erase(e)});
   canvas.addEventListener('pointermove',erase);
