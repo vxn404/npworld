@@ -1,11 +1,11 @@
 {
   "name": "our-little-world",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply our-little-world-db --remote",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
