@@ -12,9 +12,6 @@ binding = "DB"
 database_name = "our-little-world-db"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
-binding = "MEDIA"
-bucket_name = "our-little-world-media"
 
 [vars]
 SITE_TITLE = "Our Little World"
