@@ -38,3 +38,26 @@ $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-
 
 // Reuse a valid private session on refresh; otherwise leave the entry gate visible.
 loadData().then(()=>{enterSite()}).catch(()=>{});
+
+
+// Keep the selected navigation item centered in the horizontal menu.
+(()=>{
+  const nav=document.querySelector('.topbar nav');
+  if(!nav)return;
+  const links=[...nav.querySelectorAll('a[href^="#"]')];
+  const activate=link=>{
+    links.forEach(item=>{
+      const active=item===link;
+      item.classList.toggle('is-active',active);
+      if(active)item.setAttribute('aria-current','location');
+      else item.removeAttribute('aria-current');
+    });
+    if(nav.scrollWidth>nav.clientWidth+2){
+      const left=link.offsetLeft-(nav.clientWidth-link.offsetWidth)/2;
+      nav.scrollTo({left:Math.max(0,left),behavior:'smooth'});
+    }
+  };
+  links.forEach(link=>link.addEventListener('click',()=>activate(link)));
+  const current=links.find(link=>link.getAttribute('href')===location.hash);
+  if(current)activate(current);
+})();
