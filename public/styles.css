@@ -265,3 +265,28 @@ body:has(#site:not(.hidden)) .ambient .orb-b{display:block!important;animation:o
 body:has(#site:not(.hidden)) .ambient .orb-c{display:block!important;animation:orbC 26s ease-in-out infinite alternate!important}
 body:has(#site:not(.hidden)) .ambient .light-ribbon{display:block!important;animation:ribbon 18s linear infinite!important}
 body:has(#site:not(.hidden)) .ambient .grain{display:block!important}
+
+
+/* FIX: keep ambient effects above the page canvas but behind all content. */
+body{isolation:isolate!important;position:relative}
+body:before{z-index:-1!important}
+.ambient{
+  position:fixed!important;inset:0!important;
+  z-index:0!important;display:block!important;
+  overflow:hidden!important;pointer-events:none!important;
+}
+#app{position:relative!important;z-index:1!important}
+#loader{z-index:30!important}
+body:has(#gate:not(.hidden)) .ambient .orb,
+body:has(#gate:not(.hidden)) .ambient .light-ribbon,
+body:has(#gate:not(.hidden)) .ambient .grain{display:none!important}
+body:has(#site:not(.hidden)) .ambient .orb{
+  display:block!important;opacity:.62!important;filter:blur(24px);
+}
+body:has(#site:not(.hidden)) .ambient .orb-a{animation:orbA 19s ease-in-out infinite alternate!important}
+body:has(#site:not(.hidden)) .ambient .orb-b{animation:orbB 23s ease-in-out infinite alternate!important}
+body:has(#site:not(.hidden)) .ambient .orb-c{animation:orbC 26s ease-in-out infinite alternate!important}
+body:has(#site:not(.hidden)) .ambient .light-ribbon{
+  display:block!important;animation:ribbon 18s linear infinite!important;opacity:.65!important;
+}
+body:has(#site:not(.hidden)) .ambient .grain{display:block!important;opacity:.12!important}
