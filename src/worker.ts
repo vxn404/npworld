@@ -181,6 +181,18 @@ export default {
           }
           return json(results);
         }
+        if (path === "/api/admin/content/songs/bulk-delete" && req.method === "POST") {
+          const body = await req.json<any>();
+          const ids = Array.isArray(body.ids) ? [...new Set(body.ids.map((id:unknown)=>text(id,80)).filter(Boolean))].slice(0,200) : [];
+          if (!ids.length) return json({error:"Select at least one song."},400);
+          const stmt = env.DB.prepare("DELETE FROM songs WHERE id=?");
+          await env.DB.batch(ids.map((id:string)=>stmt.bind(id)));
+          return json({ok:true,deleted:ids.length});
+        }
+        if (path === "/api/admin/content/songs" && req.method === "DELETE") {
+          const result = await env.DB.prepare("DELETE FROM songs").run();
+          return json({ok:true,deleted:result.meta.changes||0});
+        }
         const match = path.match(/^\/api\/admin\/content\/([a-z]+)(?:\/([^/]+))?$/);
         if (match) {
           const [,type,id] = match, config = tables[type];
