@@ -204,6 +204,19 @@ export default {
             await env.DB.prepare("INSERT INTO activity_log(id,user_id,action,entity_type,entity_id) VALUES(?,?,?,?,?)").bind(crypto.randomUUID(),user.id,"created",type,recordId).run();
             return json({ok:true,id:recordId},201);
           }
+          if (req.method === "PATCH" && id && type === "songs") {
+            const body = await req.json<any>(), songUrl = text(body.url,1000);
+            let parsed: URL | null = null;
+            try { parsed = new URL(songUrl); } catch {}
+            const host = parsed?.hostname.replace(/^www\./,"") || "";
+            const videoId = host === "youtu.be" ? (parsed?.pathname.slice(1).split("/")[0] || "") :
+              (host === "youtube.com" || host === "m.youtube.com" || host === "music.youtube.com") ?
+              (parsed?.searchParams.get("v") || parsed?.pathname.match(/^\/(?:embed|shorts)\/([^/?]+)/)?.[1] || "") : "";
+            const isAudio = parsed?.protocol === "https:" && /\.(mp3|m4a|ogg|wav|aac)(\?|#|$)/i.test(songUrl);
+            if (parsed?.protocol !== "https:" || !(isAudio || /^[A-Za-z0-9_-]{11}$/.test(videoId))) return json({error:"Use a direct YouTube video URL or MP3 URL, not a search link."},400);
+            await env.DB.prepare("UPDATE songs SET url=? WHERE id=?").bind(songUrl,decodeURIComponent(id)).run();
+            return json({ok:true});
+          }
           if (req.method === "DELETE" && id) {
             await env.DB.prepare("DELETE FROM "+config.table+" WHERE id=?").bind(decodeURIComponent(id)).run();
             return json({ok:true});
