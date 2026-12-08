@@ -251,3 +251,17 @@ body:not(.gate-active) .ambient .grain{display:block!important}
     opacity:1;transform:none;transition:none
   }
 }
+
+
+/* Final ambient background state: ornaments are hidden only on the login gate. */
+body{isolation:isolate}
+body:before{z-index:-2!important}
+.ambient{z-index:-1!important;display:block!important}
+body:has(#gate:not(.hidden)) .ambient .orb,
+body:has(#gate:not(.hidden)) .ambient .light-ribbon,
+body:has(#gate:not(.hidden)) .ambient .grain{display:none!important}
+body:has(#site:not(.hidden)) .ambient .orb-a{display:block!important;animation:orbA 19s ease-in-out infinite alternate!important}
+body:has(#site:not(.hidden)) .ambient .orb-b{display:block!important;animation:orbB 23s ease-in-out infinite alternate!important}
+body:has(#site:not(.hidden)) .ambient .orb-c{display:block!important;animation:orbC 26s ease-in-out infinite alternate!important}
+body:has(#site:not(.hidden)) .ambient .light-ribbon{display:block!important;animation:ribbon 18s linear infinite!important}
+body:has(#site:not(.hidden)) .ambient .grain{display:block!important}
