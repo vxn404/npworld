@@ -220,9 +220,16 @@ html,body{background-color:var(--wine)}
 
 
 /* Gate: keep the animated base gradient, remove floating side ornaments. */
-body:has(#gate:not(.hidden)) .ambient .orb,
-body:has(#gate:not(.hidden)) .ambient .light-ribbon,
-body:has(#gate:not(.hidden)) .ambient .grain{display:none!important}
+body.gate-active .ambient .orb,
+body.gate-active .ambient .light-ribbon,
+body.gate-active .ambient .grain{display:none!important}
+
+/* Restore the moving ambient layers after entering the home page. */
+body:not(.gate-active) .ambient .orb-a{display:block!important;animation:orbA 19s ease-in-out infinite alternate!important}
+body:not(.gate-active) .ambient .orb-b{display:block!important;animation:orbB 23s ease-in-out infinite alternate!important}
+body:not(.gate-active) .ambient .orb-c{display:block!important;animation:orbC 26s ease-in-out infinite alternate!important}
+body:not(.gate-active) .ambient .light-ribbon{display:block!important;animation:ribbon 18s linear infinite!important}
+body:not(.gate-active) .ambient .grain{display:block!important}
 
 /* Reliable scroll-triggered entrance/exit animation for the actual home sections. */
 #site>.hero.motion-reveal,
