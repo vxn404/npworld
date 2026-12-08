@@ -223,3 +223,18 @@ html{scroll-behavior:auto;scroll-padding-top:112px}
 .song-row.is-selected .song-row-play{background:var(--pink2);color:var(--wine);border-color:transparent}
 .song-library-empty{padding:15px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:760px){.song-library{padding:16px}.song-library-list{max-height:340px}}
+
+
+/* Fast-scroll stability: prevent white overscroll flashes on mobile. */
+html,body{background-color:#210b17}
+@media(max-width:760px){
+  html,body{overscroll-behavior-y:none}
+  #site>.main-panel.motion-reveal,
+  #site>.main-panel.motion-reveal.is-visible{
+    transition:opacity .38s ease,transform .42s ease;
+  }
+  #site>.main-panel.motion-reveal:not(.is-visible){
+    opacity:0;
+    transform:translate3d(0,16px,0);
+  }
+}
