@@ -22,7 +22,7 @@ function render(){
 }
 function renderScratch(){const host=$('#scratchGrid');if(!host)return;host.innerHTML=data.scratch.length?data.scratch.map((x,i)=>`<article class="scratch-card glass ${x.revealed?'is-revealed':''}"><div class="scratch-surface"><div class="scratch-message"><small>${esc(x.title)}</small><p>${esc(x.body)}</p></div>${x.revealed?'':`<canvas class="scratch-cover" width="320" height="150" data-scratch-index="${i}" aria-label="Scratch to reveal"></canvas>`}</div><small class="scratch-hint">${x.revealed?'A little something for you ♡':'Use your finger to scratch the card'}</small></article>`).join(''):empty;document.querySelectorAll('canvas[data-scratch-index]').forEach(canvas=>{const ctx=canvas.getContext('2d');if(!ctx)return;const g=ctx.createLinearGradient(0,0,320,150);g.addColorStop(0,'#d9a8b8');g.addColorStop(.5,'#f1d7df');g.addColorStop(1,'#b77d93');ctx.fillStyle=g;ctx.fillRect(0,0,320,150);ctx.fillStyle='#54283b';ctx.font='600 15px sans-serif';ctx.textAlign='center';ctx.fillText('SCRATCH TO REVEAL ♡',160,76);let drawing=false,strokes=0;const erase=e=>{if(!drawing)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*150/r.height;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();if(++strokes>24){data.scratch[Number(canvas.dataset.scratchIndex)].revealed=true;renderScratch()}};canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);erase(e)});canvas.addEventListener('pointermove',erase);['pointerup','pointercancel','pointerleave'].forEach(k=>canvas.addEventListener(k,()=>drawing=false))})}
 async function loadData(){data=await api('/api/public');for(const k of ['memories','letters','diaries','events','songs','hidden','scratch','bucket','timeline'])data[k]||=[];const saved=(()=>{try{return localStorage.getItem(songChoiceKey)}catch{return null}})();const savedIndex=data.songs.findIndex(song=>String(song.id)===saved);songIndex=savedIndex>=0?savedIndex:0;setSong();renderSongLibrary();render()}
-function enterSite(){hide($('#gate'));hide($('#intro'));show($('#site'));render();counter();requestAnimationFrame(()=>reveal(true))}
+function enterSite(){hide($('#gate'));hide($('#intro'));show($('#site'));render();counter();requestAnimationFrame(()=>reveal())}
 $('#entryForm').addEventListener('submit',async e=>{e.preventDefault();$('#entryError').textContent='';const btn=e.target.querySelector('button');btn.disabled=true;try{const username=$('#entryUsername').value.trim();if(username){await api('/api/visitor/login',{method:'POST',body:JSON.stringify({username,password:$('#entryPassword').value})});viewerMode=true;const adminLink=$('.admin-link');if(adminLink)adminLink.hidden=true}else{viewerMode=false;await api('/api/entry',{method:'POST',body:JSON.stringify({password:$('#entryPassword').value})})}await loadData();hide($('#gate'));show($('#intro'))}catch(err){$('#entryError').textContent=err.message}finally{btn.disabled=false}});
 $('#continueBtn').onclick=()=>{hide($('#intro'));show($('#site'));render();counter();requestAnimationFrame(()=>reveal(true))};
 $('#logoutBtn').onclick=async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.reload()}};
@@ -58,9 +58,8 @@ $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-
 
 // Reliable section reveal animation and responsive navigation.
 let revealObserver = null;
-const revealObserved = new WeakSet();
-function reveal(restart=false){
-  const targets=document.querySelectorAll('#site > .main-panel, #site > .hero, #site > footer');
+function reveal(){
+  const targets=document.querySelectorAll('#site > .hero, #site > .main-panel, #site > footer');
   if(!('IntersectionObserver' in window)){
     targets.forEach(el=>el.classList.add('motion-reveal','is-visible'));
     return;
@@ -68,23 +67,13 @@ function reveal(restart=false){
   if(!revealObserver){
     revealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
-        if(entry.isIntersecting){
-          entry.target.classList.add('is-visible');
-          revealObserver.unobserve(entry.target);
-          revealObserved.delete(entry.target);
-        }
+        entry.target.classList.toggle('is-visible',entry.isIntersecting);
       });
-    },{threshold:0.01,rootMargin:'120px 0px 120px 0px'});
+    },{threshold:0.04,rootMargin:'-6% 0px -6% 0px'});
   }
   targets.forEach(el=>{
-    if(restart){
-      revealObserver.unobserve(el);
-      revealObserved.delete(el);
-      el.classList.remove('is-visible');
-    }
-    if(!el.classList.contains('motion-reveal'))el.classList.add('motion-reveal');
-    if(!revealObserved.has(el)){
-      revealObserved.add(el);
+    if(!el.classList.contains('motion-reveal')){
+      el.classList.add('motion-reveal');
       revealObserver.observe(el);
     }
   });
