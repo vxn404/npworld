@@ -59,7 +59,9 @@ $('#nextSong').onclick=()=>changeSong(1);$('#prevSong').onclick=()=>changeSong(-
 // Reliable section reveal animation and responsive navigation.
 let revealObserver = null;
 function reveal(){
-  const targets=document.querySelectorAll('#site > .main-panel, #site > .section, #site > .hero, #site > footer, #site .memory-card, #site .letter-card, #site .event-card, #site .hidden-note, #site .scratch-card, #site .bucket-group, #site .timeline-item, #site .date-card, #site .counter-wrap, #site .music-card');
+  // Reveal once when a section first approaches the viewport.
+  // Keeping it visible avoids blank panels during fast touch scrolling.
+  const targets=document.querySelectorAll('#site > .main-panel, #site > .hero, #site > footer');
   if(!('IntersectionObserver' in window)){
     targets.forEach(el=>el.classList.add('motion-reveal','is-visible'));
     return;
@@ -67,9 +69,12 @@ function reveal(){
   if(!revealObserver){
     revealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
-        entry.target.classList.toggle('is-visible',entry.isIntersecting);
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
       });
-    },{threshold:0.12,rootMargin:'-8% 0px -8% 0px'});
+    },{threshold:0.01,rootMargin:'180px 0px 180px 0px'});
   }
   targets.forEach(el=>{
     if(!el.classList.contains('motion-reveal')){
