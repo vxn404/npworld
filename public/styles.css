@@ -250,3 +250,30 @@ body:before{position:fixed;inset:0}
   #site>.main-panel.motion-reveal,#site>.main-panel.motion-reveal.is-visible{transition:opacity .38s ease,transform .42s ease}
   #site>.main-panel.motion-reveal:not(.is-visible){opacity:0;transform:translate3d(0,16px,0)}
 }
+
+
+/* Restore the animated pink-purple ambient background on mobile. */
+@media(max-width:760px){
+  body{background:var(--wine)!important}
+  body:before{
+    position:fixed!important;inset:-25%!important;
+    background:radial-gradient(ellipse at 18% 20%,#722b4c80,transparent 34%),
+      radial-gradient(ellipse at 80% 35%,#4c244c85,transparent 35%),
+      radial-gradient(ellipse at 50% 85%,#7b314d55,transparent 38%),
+      linear-gradient(130deg,#1b0913,#321324,#1e0b19)!important;
+    background-size:150% 150%!important;
+    animation:gradientDrift 18s ease-in-out infinite alternate!important;
+    will-change:background-position!important;
+  }
+  .ambient{position:fixed!important;inset:0!important;display:block!important}
+  .ambient .orb-a{animation:orbA 19s ease-in-out infinite alternate!important;opacity:.48!important}
+  .ambient .orb-b{animation:orbB 23s ease-in-out infinite alternate!important;opacity:.44!important}
+  .ambient .orb-c{animation:orbC 26s ease-in-out infinite alternate!important;opacity:.42!important}
+  .ambient .orb{filter:blur(18px)!important;will-change:transform!important}
+  .light-ribbon{
+    display:block!important;position:absolute!important;
+    animation:ribbon 18s linear infinite!important;
+    opacity:.65!important;
+  }
+  .grain{display:block!important;opacity:.09!important}
+}
