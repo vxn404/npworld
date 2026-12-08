@@ -225,16 +225,28 @@ html{scroll-behavior:auto;scroll-padding-top:112px}
 @media(max-width:760px){.song-library{padding:16px}.song-library-list{max-height:340px}}
 
 
-/* Fast-scroll stability: prevent white overscroll flashes on mobile. */
+/* Consistent ambient composition across phone and desktop. */
 html,body{background-color:#210b17}
+body:before{position:fixed;inset:0}
+.ambient{position:fixed;inset:0}
 @media(max-width:760px){
   html,body{overscroll-behavior-y:none}
-  #site>.main-panel.motion-reveal,
-  #site>.main-panel.motion-reveal.is-visible{
-    transition:opacity .38s ease,transform .42s ease;
+  body:before{
+    position:fixed;inset:0;
+    background:
+      radial-gradient(ellipse at 18% 15%,#722b4c80,transparent 34%),
+      radial-gradient(ellipse at 80% 35%,#4c244c85,transparent 35%),
+      radial-gradient(ellipse at 50% 85%,#7b314d55,transparent 38%),
+      linear-gradient(130deg,#1b0913,#321324,#1e0b19);
+    background-size:100% 100%;
+    animation:none!important;
   }
-  #site>.main-panel.motion-reveal:not(.is-visible){
-    opacity:0;
-    transform:translate3d(0,16px,0);
-  }
+  .ambient .orb-a{width:42vw;height:42vw;min-width:180px;min-height:180px;top:-12%;left:-12%;opacity:.42}
+  .ambient .orb-b{width:38vw;height:38vw;min-width:170px;min-height:170px;right:-12%;top:25%;opacity:.38}
+  .ambient .orb-c{width:45vw;height:45vw;min-width:190px;min-height:190px;bottom:-22%;left:25%;opacity:.34}
+  .ambient .orb{animation:none!important;filter:blur(20px);will-change:auto}
+  .light-ribbon{display:block!important;width:150vw;height:45vh;left:-25%;top:34%;animation:none!important;opacity:.75}
+  .grain{display:block!important;opacity:.07}
+  #site>.main-panel.motion-reveal,#site>.main-panel.motion-reveal.is-visible{transition:opacity .38s ease,transform .42s ease}
+  #site>.main-panel.motion-reveal:not(.is-visible){opacity:0;transform:translate3d(0,16px,0)}
 }
