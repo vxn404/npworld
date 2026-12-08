@@ -213,3 +213,7 @@ html,body{background-color:var(--wine)}
 @media(max-width:760px){.song-library{padding:16px}.song-library-list{max-height:340px}}
 
 
+
+
+/* Remove only the unwanted vertical strokes on the welcome/login panel. */
+#gate.glass{border-left-color:transparent!important;border-right-color:transparent!important}
