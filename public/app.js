@@ -22,7 +22,8 @@ function render(){
 }
 function renderScratch(){
  const host=$('#scratchGrid');if(!host)return;
- host.innerHTML=data.scratch.length?data.scratch.map((x,i)=>`<article class="scratch-card glass ${x.revealed?'is-revealed':''}"><div class="scratch-surface"><div class="scratch-message"><small>${esc(x.title)}</small><p>${esc(x.body)}</p></div>${x.revealed?'':`<canvas class="scratch-cover" width="320" height="150" data-scratch-index="${i}" aria-label="Scratch to reveal"></canvas>`}</div><small class="scratch-hint">${x.revealed?'A little something for you ♡':'Use your finger to scratch the card'}</small></article>`).join(''):empty;
+ const wasRevealed=x=>{try{return x.revealed||localStorage.getItem('olw_scratch_revealed_'+x.id)==='1'}catch{return !!x.revealed}};
+ host.innerHTML=data.scratch.length?data.scratch.map((x,i)=>{const done=wasRevealed(x);return `<article class="scratch-card glass ${done?'is-revealed':''}"><div class="scratch-surface"><div class="scratch-message"><small>${esc(x.title)}</small><p>${esc(x.body)}</p></div>${done?'':`<canvas class="scratch-cover" width="320" height="150" data-scratch-index="${i}" aria-label="Scratch to reveal"></canvas>`}</div><small class="scratch-hint">${done?'A little something for you ♡':'Use your finger to scratch the card'}</small></article>`}).join(''):empty;
  document.querySelectorAll('canvas[data-scratch-index]').forEach(canvas=>{
   const ctx=canvas.getContext('2d');if(!ctx)return;
   const w=320,h=150,dpr=Math.min(window.devicePixelRatio||1,2);
@@ -53,7 +54,7 @@ function renderScratch(){
    if(distance>=390){
     revealed=true;drawing=false;
     const index=Number(canvas.dataset.scratchIndex);
-    if(data.scratch[index])data.scratch[index].revealed=true;
+    if(data.scratch[index]){data.scratch[index].revealed=true;try{localStorage.setItem('olw_scratch_revealed_'+data.scratch[index].id,'1')}catch{}}
     canvas.classList.add('scratch-clearing');
     setTimeout(()=>renderScratch(),420);
    }
