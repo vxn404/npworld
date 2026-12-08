@@ -20,7 +20,50 @@ function render(){
  $('#timelineList').innerHTML=timeline.length?timeline.map(x=>`<article class="timeline-item"><span class="timeline-dot"></span><small>${esc(x.date)}</small><h3>${esc(x.title)}</h3><p>${esc(x.body||'')}</p></article>`).join(''):empty;
  reveal();
 }
-function renderScratch(){const host=$('#scratchGrid');if(!host)return;host.innerHTML=data.scratch.length?data.scratch.map((x,i)=>`<article class="scratch-card glass ${x.revealed?'is-revealed':''}"><div class="scratch-surface"><div class="scratch-message"><small>${esc(x.title)}</small><p>${esc(x.body)}</p></div>${x.revealed?'':`<canvas class="scratch-cover" width="320" height="150" data-scratch-index="${i}" aria-label="Scratch to reveal"></canvas>`}</div><small class="scratch-hint">${x.revealed?'A little something for you ♡':'Use your finger to scratch the card'}</small></article>`).join(''):empty;document.querySelectorAll('canvas[data-scratch-index]').forEach(canvas=>{const ctx=canvas.getContext('2d');if(!ctx)return;const g=ctx.createLinearGradient(0,0,320,150);g.addColorStop(0,'#d9a8b8');g.addColorStop(.5,'#f1d7df');g.addColorStop(1,'#b77d93');ctx.fillStyle=g;ctx.fillRect(0,0,320,150);ctx.fillStyle='#54283b';ctx.font='600 15px sans-serif';ctx.textAlign='center';ctx.fillText('SCRATCH TO REVEAL ♡',160,76);let drawing=false,strokes=0;const erase=e=>{if(!drawing)return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*320/r.width,y=(e.clientY-r.top)*150/r.height;ctx.globalCompositeOperation='destination-out';ctx.beginPath();ctx.arc(x,y,20,0,Math.PI*2);ctx.fill();if(++strokes>24){data.scratch[Number(canvas.dataset.scratchIndex)].revealed=true;renderScratch()}};canvas.addEventListener('pointerdown',e=>{drawing=true;canvas.setPointerCapture(e.pointerId);erase(e)});canvas.addEventListener('pointermove',erase);['pointerup','pointercancel','pointerleave'].forEach(k=>canvas.addEventListener(k,()=>drawing=false))})}
+function renderScratch(){
+ const host=$('#scratchGrid');if(!host)return;
+ host.innerHTML=data.scratch.length?data.scratch.map((x,i)=>`<article class="scratch-card glass ${x.revealed?'is-revealed':''}"><div class="scratch-surface"><div class="scratch-message"><small>${esc(x.title)}</small><p>${esc(x.body)}</p></div>${x.revealed?'':`<canvas class="scratch-cover" width="320" height="150" data-scratch-index="${i}" aria-label="Scratch to reveal"></canvas>`}</div><small class="scratch-hint">${x.revealed?'A little something for you ♡':'Use your finger to scratch the card'}</small></article>`).join(''):empty;
+ document.querySelectorAll('canvas[data-scratch-index]').forEach(canvas=>{
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const w=320,h=150,dpr=Math.min(window.devicePixelRatio||1,2);
+  canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const g=ctx.createLinearGradient(0,0,w,h);
+  g.addColorStop(0,'#d9a8b8');g.addColorStop(.5,'#f1d7df');g.addColorStop(1,'#b77d93');
+  ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  ctx.fillStyle='#54283b';ctx.font='600 15px sans-serif';ctx.textAlign='center';
+  ctx.fillText('SCRATCH TO REVEAL ♡',w/2,h/2+5);
+  let drawing=false,last=null,distance=0,revealed=false;
+  const point=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*w/r.width,y:(e.clientY-r.top)*h/r.height}};
+  const scratch=e=>{
+   if(!drawing||revealed)return;
+   const p=point(e);
+   ctx.globalCompositeOperation='destination-out';
+   ctx.lineWidth=40;ctx.lineCap='round';ctx.lineJoin='round';
+   if(!last){ctx.beginPath();ctx.arc(p.x,p.y,20,0,Math.PI*2);ctx.fill()}
+   else{
+    const dx=p.x-last.x,dy=p.y-last.y,step=Math.hypot(dx,dy);
+    distance+=step;
+    ctx.beginPath();ctx.moveTo(last.x,last.y);
+    const midX=(last.x+p.x)/2,midY=(last.y+p.y)/2;
+    ctx.quadraticCurveTo(last.x,last.y,midX,midY);
+    ctx.lineTo(p.x,p.y);ctx.stroke();
+   }
+   last=p;
+   if(distance>=390){
+    revealed=true;drawing=false;
+    const index=Number(canvas.dataset.scratchIndex);
+    if(data.scratch[index])data.scratch[index].revealed=true;
+    canvas.classList.add('scratch-clearing');
+    setTimeout(()=>renderScratch(),420);
+   }
+  };
+  canvas.addEventListener('pointerdown',e=>{if(revealed)return;e.preventDefault();drawing=true;last=point(e);canvas.setPointerCapture?.(e.pointerId);scratch(e)});
+  canvas.addEventListener('pointermove',scratch);
+  const stop=()=>{drawing=false;last=null};
+  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+ });
+}
 async function loadData(){data=await api('/api/public');for(const k of ['memories','letters','diaries','events','songs','hidden','scratch','bucket','timeline'])data[k]||=[];const saved=(()=>{try{return localStorage.getItem(songChoiceKey)}catch{return null}})();const savedIndex=data.songs.findIndex(song=>String(song.id)===saved);songIndex=savedIndex>=0?savedIndex:0;setSong();renderSongLibrary();render()}
 function enterSite(){hide($('#gate'));hide($('#intro'));show($('#site'));document.body.classList.remove('gate-active');render();counter();requestAnimationFrame(()=>reveal())}
 $('#entryForm').addEventListener('submit',async e=>{e.preventDefault();$('#entryError').textContent='';const btn=e.target.querySelector('button');btn.disabled=true;try{const username=$('#entryUsername').value.trim();if(username){await api('/api/visitor/login',{method:'POST',body:JSON.stringify({username,password:$('#entryPassword').value})});viewerMode=true;const adminLink=$('.admin-link');if(adminLink)adminLink.hidden=true}else{viewerMode=false;await api('/api/entry',{method:'POST',body:JSON.stringify({password:$('#entryPassword').value})})}await loadData();hide($('#gate'));show($('#intro'))}catch(err){$('#entryError').textContent=err.message}finally{btn.disabled=false}});
