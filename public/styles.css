@@ -217,3 +217,30 @@ html,body{background-color:var(--wine)}
 
 /* Remove only the unwanted vertical strokes on the welcome/login panel. */
 #gate.glass{border-left-color:transparent!important;border-right-color:transparent!important}
+
+
+/* Gate: keep the animated base gradient, remove floating side ornaments. */
+body:has(#gate:not(.hidden)) .ambient .orb,
+body:has(#gate:not(.hidden)) .ambient .light-ribbon,
+body:has(#gate:not(.hidden)) .ambient .grain{display:none!important}
+
+/* Reliable scroll-triggered entrance/exit animation for the actual home sections. */
+#site>.hero.motion-reveal,
+#site>.main-panel.motion-reveal,
+#site>footer.motion-reveal{
+  opacity:0;
+  transform:translate3d(0,28px,0);
+  transition:opacity .7s ease,transform .8s cubic-bezier(.2,.72,.2,1);
+}
+#site>.hero.motion-reveal.is-visible,
+#site>.main-panel.motion-reveal.is-visible,
+#site>footer.motion-reveal.is-visible{
+  opacity:1;
+  transform:translate3d(0,0,0);
+}
+@media(prefers-reduced-motion:reduce){
+  #site>.hero.motion-reveal,#site>.main-panel.motion-reveal,#site>footer.motion-reveal,
+  #site>.hero.motion-reveal.is-visible,#site>.main-panel.motion-reveal.is-visible,#site>footer.motion-reveal.is-visible{
+    opacity:1;transform:none;transition:none
+  }
+}
