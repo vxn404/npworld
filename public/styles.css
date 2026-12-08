@@ -290,3 +290,24 @@ body:has(#site:not(.hidden)) .ambient .light-ribbon{
   display:block!important;animation:ribbon 18s linear infinite!important;opacity:.65!important;
 }
 body:has(#site:not(.hidden)) .ambient .grain{display:block!important;opacity:.12!important}
+
+
+/* Restore animated ambient background on EVERY screen: login, intro and home. */
+.ambient{
+  position:fixed!important;inset:0!important;z-index:0!important;
+  display:block!important;overflow:hidden!important;pointer-events:none!important;
+}
+.ambient .orb{
+  display:block!important;opacity:.56!important;filter:blur(28px)!important;
+  mix-blend-mode:screen!important;will-change:transform;
+}
+.ambient .orb-a{animation:orbA 19s ease-in-out infinite alternate!important}
+.ambient .orb-b{animation:orbB 23s ease-in-out infinite alternate!important}
+.ambient .orb-c{animation:orbC 26s ease-in-out infinite alternate!important}
+.ambient .light-ribbon{
+  display:block!important;opacity:.48!important;
+  animation:ribbon 18s linear infinite!important;
+}
+.ambient .grain{display:block!important;opacity:.10!important}
+#app{position:relative!important;z-index:1!important;background:transparent!important}
+#gate,#intro,#site{background:transparent!important}
